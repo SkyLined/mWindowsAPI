@@ -451,8 +451,15 @@ class cThread(object):
   
   @property
   def sDescription(oSelf):
+    # This should be deprecated.
     return fsGetDescriptionForThreadHandle(oSelf.fohOpenWithFlagsOrThrowError(THREAD_QUERY_LIMITED_INFORMATION));
-  
+
+  def fs0GetDescription(oSelf):
+    oh0ThreadHandle = oSelf.foh0OpenWithFlags(THREAD_QUERY_LIMITED_INFORMATION, bMustExist = False, bMustGetAccess = True);
+    if oh0ThreadHandle is None:
+      return None;
+    return fsGetDescriptionForThreadHandle(oh0ThreadHandle);
+
   def fo0GetTEB(oSelf):
     # Get TEB without caching
     oSelf.__o0TEB = None;
