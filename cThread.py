@@ -18,19 +18,19 @@ from mWindowsSDK.mKernel32 import oKernel32DLL;
 
 from .cVirtualAllocation import cVirtualAllocation;
 from .fbIsRunningForThreadHandle import fbIsRunningForThreadHandle;
-from .fbResumeForThreadHandle import fbResumeForThreadHandle;
+from .fbIsValidHandle import fbIsValidHandle;
+from .fbLastErrorIs import fbLastErrorIs;
 from .fbTerminateForThreadHandle import fbTerminateForThreadHandle;
 from .fbWaitForTerminationForThreadHandle import fbWaitForTerminationForThreadHandle;
 from .foh0OpenForThreadIdAndDesiredAccess import foh0OpenForThreadIdAndDesiredAccess;
 from .fsGetDescriptionForThreadHandle import fsGetDescriptionForThreadHandle;
 from .fsGetPythonISA import fsGetPythonISA;
 from .fsGetThreadAccessRightsFlagsDescription import fsGetThreadAccessRightsFlagsDescription;
-from .fbIsValidHandle import fbIsValidHandle;
-from .fbLastErrorIs import fbLastErrorIs;
-from .fbSuspendForThreadHandle import fbSuspendForThreadHandle;
 from .fThrowLastError import fThrowLastError;
 from .fThrowNTStatusError import fThrowNTStatusError;
 from .fuGetExitCodeForThreadHandle import fuGetExitCodeForThreadHandle;
+from .fu0ResumeForThreadHandleAndGetCurrentCount import fu0ResumeForThreadHandleAndGetCurrentCount;
+from .fuSuspendForThreadHandleAndGetCurrentCount import fuSuspendForThreadHandleAndGetCurrentCount;
 
 gsbInstructionPointerRegisterName_by_sISA = {
   "x86": b"eip",
@@ -433,13 +433,32 @@ class cThread(object):
     return fbTerminateForThreadHandle(oh0Thread, uTimeout);
   
   def fbSuspend(oSelf): # Returns true if the thread was running but is now suspended.
-    return fbSuspendForThreadHandle(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME));
+    return fuSuspendForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME)) == 1;
+  
+  def fuSuspendAndGetCurrentCount(oSelf):
+    # Returns the suspend counter AFTER suspending; minimal value is therefor 1.
+    return fuSuspendForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME));
   
   def fbResume(oSelf): # Returns true if the thread was suspended but is now running.
-    return fbResumeForThreadHandle(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME));
+    return fu0ResumeForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME)) == 0;
+  
+  def fu0ResumeAndGetCurrentCount(oSelf):
+    # Returns the suspend counter AFTER resuming.
+    # Returns None if thread was not suspended.
+    # Returns 0 is the thread is now running or a higher number if the thread is still suspended.
+    return fu0ResumeForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME));
+  
+  def fuGetSuspendCount(oSelf):
+    # We cannot query for this value but we can suspend and resume. When we
+    # suspend we get the suspend counter + 1, so we subtract one to get the
+    # value before suspending. We ignore the suspend counter returned by
+    # resuming the thread.
+    uSuspendCount = fuSuspendForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME)) - 1;
+    fu0ResumeForThreadHandleAndGetCurrentCount(oSelf.fohOpenWithFlagsOrThrowError(THREAD_SUSPEND_RESUME));
+    return uSuspendCount;
   
   def fbWait(oSelf, uTimeout = None):
-    # Wait for thread to terminate if it is runnning. Return True if the thread is terminated.
+    # Wait for thread to terminate if it is running. Return True if the thread is terminated.
     oh0Thread = oSelf.foh0OpenWithFlags(SYNCHRONIZE, bMustExist = False, bMustGetAccess = True);
     if oh0Thread is None:
       return False;

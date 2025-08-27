@@ -19,7 +19,7 @@ def foh0OpenForThreadIdAndDesiredAccess(uThreadId, uDesiredAccess, bInheritHandl
     # The thread exists; report an error:
     sDesiredAccess = fsGetThreadAccessRightsFlagsDescription(uDesiredAccess);
     fThrowWin32Error(
-      "OpenThread(%s (%s), %s, %s)" % (repr(odwDesiredAccess), repr(obInheritHandle), repr(odwThreadId)),
+      "OpenThread(%s (%s), %s, %s)" % (repr(odwDesiredAccess), sDesiredAccess, repr(obInheritHandle), repr(odwThreadId)),
       uLastError
     );
   return ohThread;

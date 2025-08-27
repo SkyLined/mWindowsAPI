@@ -13,8 +13,6 @@ from .fbIsRunningForProcessId import fbIsRunningForProcessId;
 from .fbIsRunningForThreadHandle import fbIsRunningForThreadHandle;
 from .fbIsRunningForThreadId import fbIsRunningForThreadId;
 from .fbIsValidHandle import fbIsValidHandle;
-from .fbResumeForThreadHandle import fbResumeForThreadHandle;
-from .fbResumeForThreadId import fbResumeForThreadId;
 from .fbTerminateForProcessHandle import fbTerminateForProcessHandle;
 from .fbTerminateForProcessId import fbTerminateForProcessId;
 from .fbTerminateForThreadId import fbTerminateForThreadId;
@@ -60,8 +58,6 @@ __all__ = [
   "fbIsRunningForThreadHandle",
   "fbIsRunningForThreadId",
   "fbIsValidHandle",
-  "fbResumeForThreadHandle",
-  "fbResumeForThreadId",
   "fbTerminateForProcessHandle",
   "fbTerminateForProcessId",
   "fbTerminateForThreadId",
