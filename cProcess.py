@@ -499,7 +499,7 @@ class cProcess(object):
   def uMemoryUsage(oSelf):
     return fuGetMemoryUsageForProcessId(oSelf.uId);
   
-  def faoGetThreads(oSelf):
+  def fauGetThreadIds(oSelf):
     ohThreadsSnapshot = oKernel32DLL.CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
     if not fbIsValidHandle(ohThreadsSnapshot):
       fThrowLastError("CreateToolhelp32Snapshot(0x%08X, 0)", TH32CS_SNAPTHREAD);
@@ -509,18 +509,21 @@ class cProcess(object):
     opoThreadEntry32 = oThreadEntry32.foCreatePointer();
     bGotThread = oKernel32DLL.Thread32First(ohThreadsSnapshot, opoThreadEntry32)
     bFirstThread = True;
-    aoThreads = [];
+    auThreadIds = [];
     while bGotThread:
       bFirstThread = False;
       if oThreadEntry32.th32OwnerProcessID == oSelf.uId:
-        aoThreads.append(cThread(oSelf, oThreadEntry32.th32ThreadID.fuGetValue()));
+        auThreadIds.append(oThreadEntry32.th32ThreadID.fuGetValue());
       bGotThread = oKernel32DLL.Thread32Next(ohThreadsSnapshot, opoThreadEntry32);
     if not fbLastErrorIs(ERROR_NO_MORE_FILES):
       sFunctionName = "Thread32%s" % ("First" if bFirstThread else "Next",);
       fThrowLastError("%s(%s, %s)" % (sFunctionName, repr(ohThreadsSnapshot), repr(opoThreadEntry32)));
     if not oKernel32DLL.CloseHandle(ohThreadsSnapshot):
       fThrowLastError("CloseHandle(%s)" % (repr(ohThreadsSnapshot),));
-    return aoThreads;
+    return auThreadIds;
+  
+  def faoGetThreads(oSelf):
+    return [cThread(oSelf, uThreadId)for uThreadId in oSelf.fauGetThreadIds];
   
   def foGetThreadForId(oSelf, uId):
     return cThread(oSelf, uId);
